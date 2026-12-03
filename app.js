@@ -1,6 +1,15 @@
-require('dotenv').config();
-const path = require('node:path');
-const express = require('express');
+import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import express from 'express';
+import session from 'express-session';
+import { PrismaSessionStore } from '@quixo3/prisma-session-store';
+import prisma from './db/prisma.js';
+import passport from './config/passport.js';
+import authRouter from './routes/authRouter.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -9,13 +18,41 @@ const PORT = process.env.PORT || 3000;
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
-// Middleware for parsing form bodies and serving static files
+// Body parser & static assets
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Session middleware using Prisma store
+app.use(
+  session({
+    cookie: {
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
+    },
+    secret: process.env.SESSION_SECRET || 'cats',
+    resave: false,
+    saveUninitialized: false,
+    store: new PrismaSessionStore(prisma, {
+      checkPeriod: 2 * 60 * 1000, // Prune expired sessions every 2 minutes
+      dbRecordIdIsSessionId: true,
+      dbRecordIdFunction: undefined,
+    }),
+  }),
+);
+
+// Initialize Passport and session tracking
+app.use(passport.session());
+
+// Custom middleware to make `currentUser` available in all EJS templates
+app.use((req, res, next) => {
+  res.locals.currentUser = req.user;
+  next();
+});
+
+app.use('/', authRouter);
+
 // Basic test route
 app.get('/', (req, res) => {
-  res.send('File Uploading is running!');
+  res.render('index');
 });
 
 app.listen(PORT, () => {
