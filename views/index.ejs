@@ -21,24 +21,56 @@
 
   <main class="max-w-4xl mx-auto mt-10 p-6">
     <% if (currentUser) { %>
-      <!-- File Upload Form -->
-      <div class="bg-white p-6 rounded-lg shadow-sm border mb-8">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Upload a File</h2>
-        <form action="/files/upload" method="POST" enctype="multipart/form-data" class="flex items-center gap-4">
-          <input type="file" name="file" required
-            class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-          <button type="submit"
-            class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition">
-            Upload
-          </button>
-        </form>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- Create Folder Form -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border">
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">New Folder</h2>
+          <form action="/folders" method="POST" class="flex items-center gap-3">
+            <input type="text" name="name" placeholder="Folder name" required
+              class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+            <button type="submit"
+              class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition">
+              Create
+            </button>
+          </form>
+        </div>
+
+        <!-- File Upload Form -->
+        <div class="bg-white p-6 rounded-lg shadow-sm border">
+          <h2 class="text-lg font-semibold text-gray-800 mb-4">Upload to Root</h2>
+          <form action="/files/upload" method="POST" enctype="multipart/form-data" class="flex items-center gap-4">
+            <input type="file" name="file" required
+              class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+            <button type="submit"
+              class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition">
+              Upload
+            </button>
+          </form>
+        </div>
       </div>
 
-      <!-- File List -->
+      <!-- Folders List -->
+      <div class="bg-white p-6 rounded-lg shadow-sm border mb-8">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Your Folders</h2>
+        <% if (folders.length === 0) { %>
+          <p class="text-gray-500 text-sm">No folders created yet.</p>
+        <% } else { %>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <% folders.forEach(folder => { %>
+              <a href="/folders/<%= folder.id %>"
+                class="flex items-center gap-2 p-3 border rounded-lg hover:bg-blue-50 hover:border-blue-300 transition text-gray-700 font-medium text-sm">
+                📁 <span><%= folder.name %></span>
+              </a>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Root Files List -->
       <div class="bg-white p-6 rounded-lg shadow-sm border">
-        <h2 class="text-lg font-semibold text-gray-800 mb-4">Your Files</h2>
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">Root Files</h2>
         <% if (files.length === 0) { %>
-          <p class="text-gray-500 text-sm">No files uploaded yet.</p>
+          <p class="text-gray-500 text-sm">No files in root drive.</p>
         <% } else { %>
           <ul class="divide-y divide-gray-200">
             <% files.forEach(file => { %>

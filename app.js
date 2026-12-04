@@ -8,6 +8,7 @@ import prisma from './db/prisma.js';
 import passport from './config/passport.js';
 import authRouter from './routes/authRouter.js';
 import fileRouter from './routes/fileRouter.js';
+import folderRouter from './routes/folderRouter.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -51,17 +52,25 @@ app.use((req, res, next) => {
 
 app.use('/', authRouter);
 app.use('/files', fileRouter);
+app.use('/folders', folderRouter);
 
 app.get('/', async (req, res, next) => {
   try {
     let files = [];
+    let folders = [];
+
     if (req.user) {
-      files = await prisma.file.findMany({
+      folders = await prisma.folder.findMany({
         where: { userId: req.user.id },
         orderBy: { createdAt: 'desc' },
       });
+
+      files = await prisma.file.findMany({
+        where: { userId: req.user.id, folderId: null },
+        orderBy: { createdAt: 'desc' },
+      });
     }
-    res.render('index', { files });
+    res.render('index', { files, folders });
   } catch (err) {
     next(err);
   }

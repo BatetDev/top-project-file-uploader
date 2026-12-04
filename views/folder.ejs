@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= folder.name %> - File Uploader</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
+    <a href="/" class="text-xl font-bold text-blue-600">File Uploader</a>
+    <div>
+      <span class="mr-4 text-sm text-gray-600">Logged in as <strong><%= currentUser.email %></strong></span>
+      <a href="/log-out" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm py-1.5 px-3 rounded">Log Out</a>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto mt-8 p-6">
+    <div class="mb-6 flex items-center justify-between gap-2">
+      <div>
+        <a href="/" class="text-sm text-blue-600 hover:underline">← Back to My Drive</a>
+        <h1 class="text-2xl font-bold text-gray-800 mt-1 flex items-center gap-2">
+          📁 <%= folder.name %>
+        </h1>
+      </div>
+
+       <!-- Rename Folder Form -->
+      <form action="/folders/<%= folder.id %>/rename" method="POST" class="flex items-center gap-2">
+        <input type="text" name="name" value="<%= folder.name %>" required
+          class="px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500">
+        <button type="submit"
+          class="bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-medium py-1.5 px-3 rounded-md transition">
+          Rename
+        </button>
+      </form>
+
+      <!-- Delete Form -->
+      <form action="/folders/<%= folder.id %>/delete" method="POST"
+        onsubmit="return confirm('Are you sure you want to delete this folder and all its files?');">
+        <button type="submit"
+          class="bg-red-50 hover:bg-red-100 text-red-600 text-sm font-medium py-1.5 px-3 rounded-md border border-red-200 transition">
+          Delete Folder
+        </button>
+      </form>
+    </div>
+
+    <!-- Upload File to THIS Folder -->
+    <div class="bg-white p-6 rounded-lg shadow-sm border mb-8">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Upload to "<%= folder.name %>"</h2>
+      <form action="/folders/<%= folder.id %>/upload" method="POST" enctype="multipart/form-data" class="flex items-center gap-4">
+        <input type="file" name="file" required
+          class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+        <button type="submit"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition">
+          Upload
+        </button>
+      </form>
+    </div>
+
+    <!-- Files inside this Folder -->
+    <div class="bg-white p-6 rounded-lg shadow-sm border">
+      <h2 class="text-lg font-semibold text-gray-800 mb-4">Files in Folder</h2>
+      <% if (folder.files.length === 0) { %>
+        <p class="text-gray-500 text-sm">This folder is empty.</p>
+      <% } else { %>
+        <ul class="divide-y divide-gray-200">
+          <% folder.files.forEach(file => { %>
+            <li class="py-3 flex justify-between items-center text-sm">
+              <div>
+                <p class="font-medium text-gray-800"><%= file.name %></p>
+                <p class="text-xs text-gray-500"><%= (file.size / 1024).toFixed(1) %> KB</p>
+              </div>
+              <span class="text-xs text-gray-400">
+                <%= new Date(file.createdAt).toLocaleDateString() %>
+              </span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>
