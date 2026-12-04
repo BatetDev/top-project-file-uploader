@@ -7,6 +7,7 @@ import { PrismaSessionStore } from '@quixo3/prisma-session-store';
 import prisma from './db/prisma.js';
 import passport from './config/passport.js';
 import authRouter from './routes/authRouter.js';
+import fileRouter from './routes/fileRouter.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,10 +50,21 @@ app.use((req, res, next) => {
 });
 
 app.use('/', authRouter);
+app.use('/files', fileRouter);
 
-// Basic test route
-app.get('/', (req, res) => {
-  res.render('index');
+app.get('/', async (req, res, next) => {
+  try {
+    let files = [];
+    if (req.user) {
+      files = await prisma.file.findMany({
+        where: { userId: req.user.id },
+        orderBy: { createdAt: 'desc' },
+      });
+    }
+    res.render('index', { files });
+  } catch (err) {
+    next(err);
+  }
 });
 
 app.listen(PORT, () => {
