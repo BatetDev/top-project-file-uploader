@@ -1,16 +1,24 @@
 import { Router } from 'express';
 import upload from '../config/multer.js';
 import { ensureAuthenticated } from '../middleware/auth.js';
-import { postUploadFile } from '../controllers/fileController.js';
+import {
+  postUploadFile,
+  getFileDetails,
+  downloadFile,
+} from '../controllers/fileController.js';
 
 const fileRouter = Router();
 
-// 1. Check auth -> 2. Multer parses single file -> 3. Controller saves to db
+// Upload to root
 fileRouter.post(
   '/upload',
   ensureAuthenticated,
   upload.single('file'),
   postUploadFile,
 );
+
+// File details & download
+fileRouter.get('/:id', ensureAuthenticated, getFileDetails);
+fileRouter.get('/:id/download', ensureAuthenticated, downloadFile);
 
 export default fileRouter;

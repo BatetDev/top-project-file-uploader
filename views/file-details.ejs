@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= file.name %> - File Details</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-white border-b px-6 py-4 flex justify-between items-center shadow-sm">
+    <a href="/" class="text-xl font-bold text-blue-600">File Uploader</a>
+    <div>
+      <span class="mr-4 text-sm text-gray-600">Logged in as <strong><%= currentUser.email %></strong></span>
+      <a href="/log-out" class="bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm py-1.5 px-3 rounded">Log Out</a>
+    </div>
+  </nav>
+
+  <main class="max-w-2xl mx-auto mt-10 p-6">
+    <div class="mb-6">
+      <% if (file.folder) { %>
+        <a href="/folders/<%= file.folder.id %>" class="text-sm text-blue-600 hover:underline">
+          ← Back to <%= file.folder.name %>
+        </a>
+      <% } else { %>
+        <a href="/" class="text-sm text-blue-600 hover:underline">← Back to My Drive</a>
+      <% } %>
+    </div>
+
+    <div class="bg-white p-8 rounded-lg shadow-sm border">
+      <div class="flex items-center justify-between border-b pb-4 mb-6">
+        <h1 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+          📄 <%= file.name %>
+        </h1>
+        <a href="/files/<%= file.id %>/download"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition flex items-center gap-1">
+          ⬇ Download
+        </a>
+      </div>
+
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+        <div>
+          <dt class="text-gray-500 font-medium">File Size</dt>
+          <dd class="text-gray-900 font-semibold mt-1">
+            <%= (file.size / 1024).toFixed(2) %> KB (<%= file.size %> bytes)
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-gray-500 font-medium">File Type (MIME)</dt>
+          <dd class="text-gray-900 font-semibold mt-1"><%= file.mimeType %></dd>
+        </div>
+
+        <div>
+          <dt class="text-gray-500 font-medium">Uploaded At</dt>
+          <dd class="text-gray-900 font-semibold mt-1">
+            <%= new Date(file.createdAt).toLocaleString() %>
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-gray-500 font-medium">Location</dt>
+          <dd class="text-gray-900 font-semibold mt-1">
+            <%= file.folder ? file.folder.name : "Root Drive" %>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </main>
+</body>
+</html>

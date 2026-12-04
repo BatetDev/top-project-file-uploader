@@ -66,7 +66,9 @@
           <% folder.files.forEach(file => { %>
             <li class="py-3 flex justify-between items-center text-sm">
               <div>
-                <p class="font-medium text-gray-800"><%= file.name %></p>
+                <a href="/files/<%= file.id %>" class="font-medium text-blue-600    hover:underline">
+                  📄 <%= file.name %>
+                </a>
                 <p class="text-xs text-gray-500"><%= (file.size / 1024).toFixed(1) %> KB</p>
               </div>
               <span class="text-xs text-gray-400">
