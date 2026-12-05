@@ -4,7 +4,7 @@ import { ensureAuthenticated } from '../middleware/auth.js';
 import {
   postCreateFolder,
   getFolder,
-  postUploadFolder,
+  postUploadToFolder,
   postRenameFolder,
   postDeleteFolder,
 } from '../controllers/folderController.js';
@@ -18,7 +18,7 @@ folderRouter.post(
   '/:id/upload',
   ensureAuthenticated,
   upload.single('file'),
-  postUploadFolder,
+  postUploadToFolder,
 );
 folderRouter.post('/:id/rename', ensureAuthenticated, postRenameFolder);
 folderRouter.post('/:id/delete', ensureAuthenticated, postDeleteFolder);

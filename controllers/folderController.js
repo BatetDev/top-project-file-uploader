@@ -1,4 +1,5 @@
 import prisma from '../db/prisma.js';
+import { uploadToSupabase } from '../config/supabase.js';
 
 // Create a new folder for the logged-in user
 export const postCreateFolder = async (req, res, next) => {
@@ -48,7 +49,7 @@ export const getFolder = async (req, res, next) => {
 };
 
 // Upload a file directly into a specific folder
-export const postUploadFolder = async (req, res, next) => {
+export const postUploadToFolder = async (req, res, next) => {
   const folderId = Number(req.params.id);
 
   try {
@@ -56,7 +57,7 @@ export const postUploadFolder = async (req, res, next) => {
       return res.redirect(`/folders/${folderId}`);
     }
 
-    // Security check: ensure folder exists and belongs to the user
+    // Security check: ensure folder belongs to the user
     const folder = await prisma.folder.findUnique({
       where: { id: folderId },
     });
@@ -65,14 +66,18 @@ export const postUploadFolder = async (req, res, next) => {
       return res.status(404).send('Folder not found.');
     }
 
+    // 1. Upload to Supabase
+    const { publicUrl } = await uploadToSupabase(req.file);
+
+    // 2. Save metadata + Supabase URL to database
     await prisma.file.create({
       data: {
         name: req.file.originalname,
         size: req.file.size,
-        path: req.file.path,
+        path: publicUrl,
         mimeType: req.file.mimetype || 'application/octet-stream',
         userId: req.user.id,
-        folderId: folder.id, // Links file to thi folder
+        folderId: folder.id,
       },
     });
 

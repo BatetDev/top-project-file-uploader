@@ -1,18 +1,22 @@
-import path from 'node:path';
 import prisma from '../db/prisma.js';
+import { uploadToSupabase } from '../config/supabase.js';
 
-// Upload a file to root
+// Upload a file to root (saved directly to Supabase)
 export const postUploadFile = async (req, res, next) => {
   try {
     if (!req.file) {
       return res.redirect('/');
     }
 
+    // 1. Upload buffer to Supabase Storage
+    const { publicUrl } = await uploadToSupabase(req.file);
+
+    // 2. Save file metadata & Supabase URL to PostgreSQL
     await prisma.file.create({
       data: {
         name: req.file.originalname,
         size: req.file.size,
-        path: req.file.path,
+        path: publicUrl, // Storing cloud URL instead of local path
         mimeType: req.file.mimetype || 'application/octet-stream',
         userId: req.user.id,
       },
@@ -34,7 +38,6 @@ export const getFileDetails = async (req, res, next) => {
       include: { folder: true },
     });
 
-    // Security check: ensure file exists and belongs to the logged-in user
     if (!file || file.userId !== req.user.id) {
       return res.status(404).send('File not found.');
     }
@@ -45,7 +48,7 @@ export const getFileDetails = async (req, res, next) => {
   }
 };
 
-// Download a specific file
+// Download file from cloud
 export const downloadFile = async (req, res, next) => {
   const fileId = Number(req.params.id);
 
@@ -54,18 +57,12 @@ export const downloadFile = async (req, res, next) => {
       where: { id: fileId },
     });
 
-    // Security check: verify ownership
     if (!file || file.userId !== req.user.id) {
       return res.status(404).send('File not found.');
     }
 
-    const absolutePath = path.resolve(file.path);
-
-    res.download(absolutePath, file.name, (err) => {
-      if (err) {
-        next(err);
-      }
-    });
+    // Supabase supports `?download=` to trigger a browser download prompt
+    res.redirect(`${file.path}?download=${encodeURIComponent(file.name)}`);
   } catch (err) {
     next(err);
   }
