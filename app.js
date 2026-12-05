@@ -6,6 +6,7 @@ import session from 'express-session';
 import { PrismaSessionStore } from '@quixo3/prisma-session-store';
 import prisma from './db/prisma.js';
 import passport from './config/passport.js';
+import multer from 'multer';
 import authRouter from './routes/authRouter.js';
 import fileRouter from './routes/fileRouter.js';
 import folderRouter from './routes/folderRouter.js';
@@ -74,6 +75,19 @@ app.get('/', async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+  let message = err.message || 'An unexpected error occurred.';
+
+  if (err instanceof multer.MulterError) {
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      message = 'File is too large. Maximum allowed size is 5 MB.';
+    }
+  }
+
+  res.status(400).render('error', { message });
 });
 
 app.listen(PORT, () => {

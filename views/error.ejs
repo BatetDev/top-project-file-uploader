@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Upload Error - File Uploader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+    <div class="bg-white p-8 rounded-lg shadow-md max-w-md w-full text-center">
+      <div class="text-red-500 text-5xl mb-4">⚠️</div>
+      <h1 class="text-xl font-bold text-gray-800 mb-2">Upload Failed</h1>
+      <p class="text-gray-600 text-sm mb-6"><%= message %></p>
+      <a
+        href="/"
+        class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded-md transition"
+      >
+        Return to Drive
+      </a>
+    </div>
+  </body>
+</html>
